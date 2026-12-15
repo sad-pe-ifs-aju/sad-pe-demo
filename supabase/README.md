@@ -1,16 +1,16 @@
 # Supabase
 
-The frontend uses Supabase RPCs instead of the Spring `/api` endpoints. The migration
-creates the PostgreSQL schema, prioritization views, and RPCs for the existing screens.
+O frontend usa chamadas RPC do Supabase em vez dos endpoints `/api` do Spring. A migração
+cria o esquema PostgreSQL, as visões de priorização e as funções RPC usadas pelas telas atuais.
 
-## Set up the database
+## Configurar o banco de dados
 
-1. In the new Supabase project, open **SQL Editor** and run
+1. No novo projeto Supabase, abra o **Editor SQL** e execute
    [`migrations/20261215193300_create_sad_pe_schema.sql`](./migrations/20261215193300_create_sad_pe_schema.sql).
-2. Run [`seed.sql`](./seed.sql) to load reference/domain records. It contains no student data.
-3. If you have a local MySQL-format demo-data dump, import it from a terminal with the
-   session-pooler values from **Connect**. Point `SADPE_DATA_SQL` to the local dump; it is
-   never copied into this repository:
+2. Execute [`seed.sql`](./seed.sql) para carregar os dados de referência do sistema. O arquivo não contém dados de estudantes.
+3. Se você tiver um dump local de dados de demonstração no formato MySQL, importe-o pelo terminal usando os
+   dados do pooler de sessão disponíveis em **Conectar**. Aponte `SADPE_DATA_SQL` para o dump local; ele
+   não é copiado para este repositório:
 
    ```sh
    export SADPE_DATA_SQL='/path/to/03-dados-alunos.sql'
@@ -20,22 +20,23 @@ creates the PostgreSQL schema, prioritization views, and RPCs for the existing s
    bash supabase/import-student-demo-data.sh
    ```
 
-   `psql` prompts for the database password; it is not placed in the command or source.
-   The importer converts the MySQL `INSERT` syntax into PostgreSQL and removes its temporary
-   file when finished. Do not commit the data dump or transformed data.
+   O `psql` solicitará a senha do banco; ela não é incluída no comando nem no código-fonte.
+   O importador converte a sintaxe `INSERT` do MySQL para PostgreSQL e remove o arquivo
+   temporário ao terminar. Não envie o dump nem os dados convertidos para o Git.
 
-The migration enables RLS on every table, grants no direct table access to browser roles,
-and exposes only the RPC functions used by the app. Public visitors can read the published
-demo views and call the constrained attendance-registration RPC; they cannot update or
-delete database rows directly.
+A migração habilita RLS em todas as tabelas, não concede acesso direto a elas para os papéis
+do navegador e expõe somente as funções RPC usadas pelo aplicativo. Visitantes podem ler as
+visões públicas da demonstração e chamar a função restrita de registro de atendimentos, mas
+não podem atualizar nem excluir diretamente os registros do banco.
 
-## Connect the Vercel frontend
+## Conectar o frontend da Vercel
 
-Set these Vercel environment variables for Preview and Production:
+Configure estas variáveis de ambiente na Vercel para os ambientes de Pré-visualização e Produção:
 
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
 
-The same values can be placed in `frontend/.env.local` for local development; that file is
-gitignored. A publishable key is intended for browser use with the database permissions
-defined in the migration. Never use a `service_role` or secret key in frontend code.
+Os mesmos valores podem ser definidos em `frontend/.env.local` para desenvolvimento local;
+esse arquivo é ignorado pelo Git. A chave publicável foi feita para uso no navegador com as
+permissões de banco definidas na migração. Nunca use uma chave `service_role` ou secreta no
+código do frontend.
